@@ -84,8 +84,9 @@ bash scripts/setup_db.sh
 
 The script is idempotent and uses the local PostgreSQL peer-auth socket on
 `5432`. It creates the `nova_flow` role (password `nova_flow_dev`) and
-database. For a cluster on another port or an admin account other than your OS
-user, pass the libpq variables:
+database; if the role already exists, it resets that password. For a cluster on
+another port or an admin account other than your OS user, pass the libpq
+variables:
 
 ```bash
 PGPORT=5433 PGUSER=postgres PGPASSWORD='...' bash scripts/setup_db.sh

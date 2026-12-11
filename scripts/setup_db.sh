@@ -28,8 +28,13 @@ EOF
   exit 1
 fi
 
-"${PSQL[@]}" -tc "SELECT 1 FROM pg_roles WHERE rolname='${ROLE}'" | grep -q 1 || \
+if "${PSQL[@]}" -tc "SELECT 1 FROM pg_roles WHERE rolname='${ROLE}'" | grep -q 1; then
+  # Keep the project role's password deterministic even if it already exists
+  # (a stale password is the usual reason a previous bootstrap failed).
+  "${PSQL[@]}" -c "ALTER ROLE ${ROLE} WITH LOGIN PASSWORD '${PASS}';"
+else
   "${PSQL[@]}" -c "CREATE ROLE ${ROLE} LOGIN PASSWORD '${PASS}';"
+fi
 
 "${PSQL[@]}" -tc "SELECT 1 FROM pg_database WHERE datname='${DB}'" | grep -q 1 || \
   "${PSQL[@]}" -c "CREATE DATABASE ${DB} OWNER ${ROLE};"
