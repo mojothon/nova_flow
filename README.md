@@ -25,6 +25,28 @@ console.
 > same stack as `nova_chat` / `nova_starter` / `nova-demo`. See
 > [docs/version.md](docs/version.md) for the full compatibility table.
 
+## Screenshots
+
+### Dashboard
+
+Run funnel, 7-day volume, node-type distribution, and the most active workflows.
+
+![Nova Flow dashboard](docs/images/dashboard.png)
+
+### Workflow editor and live execution
+
+Edit the DAG, inspect the JSON definition, and run it synchronously or over SSE
+without leaving the page.
+
+![Nova Flow workflow editor](docs/images/workflow-editor.png)
+
+### Run history
+
+Every run is persisted with status, trigger, input, and timestamps; click through
+for the per-step trace.
+
+![Nova Flow run history](docs/images/run-history.png)
+
 ## Features
 
 - **DAG engine** with topological execution and cycle detection.
