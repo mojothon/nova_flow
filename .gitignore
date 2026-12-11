@@ -1,0 +1,41 @@
+# pixi / Mojo
+.pixi/
+*.mojoc
+__pycache__/
+output/
+nova_flow_bin
+
+# Rattler / conda packages
+*.conda
+*.tar.bz2
+
+# Databases and local data
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# Node / Next.js
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/tsconfig.tsbuildinfo
+npm-debug.log*
+pnpm-debug.log*
+yarn-error.log*
+
+# env / secrets
+.env
+.env.*
+!.env.example
+frontend/.env.local
+
+# docs build
+site/
+
+# misc
+*.log
+.DS_Store
+.codebuddy/
+.vscode/

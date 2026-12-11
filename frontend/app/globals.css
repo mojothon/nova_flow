@@ -1,0 +1,61 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background:
+    radial-gradient(
+      1200px 500px at 50% -100px,
+      rgb(37 99 235 / 0.07),
+      transparent
+    ),
+    #f8fafc;
+}
+
+/* Thin, unobtrusive scrollbars. */
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-thumb {
+  border-radius: 9999px;
+  background: rgb(30 41 59 / 0.15);
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: rgb(30 41 59 / 0.3);
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Blinking caret shown while an SSE run is streaming. */
+.streaming-cursor::after {
+  content: "\258D";
+  margin-left: 2px;
+  color: rgb(37 99 235 / 0.7);
+  animation: streaming-blink 1s steps(2, start) infinite;
+}
+
+@keyframes streaming-blink {
+  to {
+    visibility: hidden;
+  }
+}
+
+/* JSON editor textarea monospace default. */
+textarea.code,
+pre.code {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas,
+    monospace;
+  font-size: 12.5px;
+  line-height: 1.6;
+}

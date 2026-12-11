@@ -1,0 +1,38 @@
+[workspace]
+authors = ["Rontom<rontom@example.com>"]
+channels = [
+    "https://conda.modular.com/max/",
+    "conda-forge",
+    "https://repo.prefix.dev/modular-community",
+    "https://prefix.dev/mojo-force"
+]
+description = "AI-native workflow backend management system: Nova 5.x (Mojo) backend + Next.js frontend + PostgreSQL"
+name = "nova_flow"
+platforms = ["linux-64"]
+version = "0.2.0"
+
+
+[tasks]
+# Nova 5.x 的 HTTP server core 直接调用 CPython C-API（PyGILState_*），
+# `mojo run` 的 JIT 缺少这些符号，必须链接 libpython 成二进制后再跑。
+test = "bash scripts/test.sh"
+bin = "bash scripts/build.sh"
+server = "bash scripts/build.sh && ./nova_flow_bin"
+smoke = "bash scripts/smoke.sh"
+build = "rattler-build build -r src -c https://conda.modular.com/max/ -c https://prefix.dev/mojo-force -c https://repo.prefix.dev/modular-community -c conda-forge --skip-existing=local"
+publish = { cmd = "bash scripts/publish.sh", env = { PREFIX_API_KEY = "$PREFIX_API_KEY" } }
+
+[dependencies]
+# nova 5.0.2 的 nova.mojoc 用 mojo 1.2.0 预编译；旧的 <1.1 区间与之无交集，
+# 且与 json 0.2.1 / flare 0.4.2 的 mojo>=1.2 约束冲突。
+mojo = ">=1.2.0,<1.3"
+# 链接行写死 -lpython3.14；3.14.11 验证稳定。
+python = ">=3.14.11,<3.15"
+nova = ">=5.0.2,<6"
+# nova 5.0.2 的 file-scope `from json import` / flare SSE API 都是预编译期
+# 真依赖，版本必须与 nova 的 host/run pin 成套。
+flare = ">=0.4.2,<0.5"
+json = ">=0.2.1,<0.3"
+# nova.mojoc 的公开闭包引用 max.pipelines。
+max = ">=26.5.0,<27"
+psycopg2-binary = ">=2.9,<3"

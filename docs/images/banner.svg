@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" role="img" aria-label="Nova Flow banner">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1020"/>
+      <stop offset="55%" stop-color="#111c34"/>
+      <stop offset="100%" stop-color="#1b2b4d"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#a78bfa"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.82" cy="0.28" r="0.55">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="1200" height="320" rx="0" fill="url(#bg)"/>
+  <rect width="1200" height="320" fill="url(#glow)"/>
+
+  <g stroke="#7dd3fc" stroke-opacity="0.14" stroke-width="1">
+    <path d="M0 250 H1200 M0 280 H1200"/>
+    <path d="M60 0 V320 M120 0 V320 M180 0 V320"/>
+  </g>
+
+  <g fill="none" stroke="url(#accent)" stroke-width="3" stroke-linecap="round">
+    <path d="M845 150 L925 105 L1005 150 L1085 95"/>
+    <path d="M925 105 L925 205 L1005 150"/>
+  </g>
+  <g fill="#0b1020" stroke="#7dd3fc" stroke-width="3">
+    <circle cx="845" cy="150" r="13"/>
+    <circle cx="925" cy="105" r="13"/>
+    <circle cx="925" cy="205" r="13"/>
+    <circle cx="1005" cy="150" r="13"/>
+    <circle cx="1085" cy="95" r="13"/>
+  </g>
+  <g fill="#7dd3fc">
+    <circle cx="845" cy="150" r="5"/>
+    <circle cx="925" cy="105" r="5"/>
+    <circle cx="925" cy="205" r="5"/>
+    <circle cx="1005" cy="150" r="5"/>
+    <circle cx="1085" cy="95" r="5"/>
+  </g>
+
+  <text x="84" y="142" fill="#e2e8f0" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="64" font-weight="700" letter-spacing="-1.5">Nova Flow</text>
+  <text x="86" y="192" fill="#94a3b8" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="24">AI-native DAG workflow engine and console</text>
+
+  <g font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="16" font-weight="600">
+    <rect x="86" y="224" width="132" height="34" rx="17" fill="#0ea5e9" fill-opacity="0.16" stroke="#38bdf8" stroke-opacity="0.55"/>
+    <text x="152" y="246" fill="#7dd3fc" text-anchor="middle">Nova 5.0.2</text>
+    <rect x="230" y="224" width="118" height="34" rx="17" fill="#a78bfa" fill-opacity="0.14" stroke="#a78bfa" stroke-opacity="0.55"/>
+    <text x="289" y="246" fill="#c4b5fd" text-anchor="middle">Mojo 1.2</text>
+    <rect x="360" y="224" width="142" height="34" rx="17" fill="#34d399" fill-opacity="0.12" stroke="#34d399" stroke-opacity="0.5"/>
+    <text x="431" y="246" fill="#6ee7b7" text-anchor="middle">PostgreSQL</text>
+  </g>
+</svg>
