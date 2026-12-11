@@ -2,12 +2,16 @@
 
 ![Nova Flow banner](images/banner.png)
 
-AI-native workflow management system: build and run DAG workflows whose nodes
-call LLMs, HTTP services, and transforms — managed from a Next.js console.
+AI-native, self-hosted workflow engine for DAGs that mix LLM calls, HTTP
+requests, transforms, and conditional gates. A Mojo/Nova API, a Next.js console,
+and PostgreSQL persistence keep the whole loop — define, run, inspect — in one
+place.
 
 `0.2.0` targets **Nova `>=5.0.2,<6`** and **Mojo `1.2.x`**, the same dependency
 set as `nova_chat`, `nova_starter`, and `nova-demo`. See the
 [version compatibility table](version.md) for the full pin set.
+
+![Nova Flow dashboard](images/dashboard.png)
 
 ## What it provides
 
@@ -32,7 +36,7 @@ pixi run server               # builds nova_flow_bin, listens on :8092
 
 ```bash
 cd frontend
-npm install
+npm ci
 npm run dev                   # http://localhost:3000
 ```
 
@@ -42,6 +46,10 @@ cannot resolve `PyGILState_*`; `pixi run server` builds a binary linked against
 
 `NOVA_FLOW_ECHO=1` makes `llm` nodes answer locally, so the engine, tests, and
 smoke run without an API key.
+
+> The API has no built-in authentication and uses permissive CORS. Keep it
+> behind an authenticated proxy outside local development; see the
+> [Security section](https://github.com/mojothon/nova_flow#security).
 
 ## Workflow graph
 

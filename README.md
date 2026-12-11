@@ -12,14 +12,19 @@
 [![Built with Nova 5.0.2](https://img.shields.io/badge/Built%20with-Nova%205.0.2-orange)](https://github.com/mojothon/nova)
 [![Mojo 1.2.x](https://img.shields.io/badge/Mojo-1.2.x-blue)](https://www.modular.com/mojo)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-13%2B-336791)](https://www.postgresql.org/)
+[![Next.js 15](https://img.shields.io/badge/Next.js-15-black)](https://nextjs.org/)
 
-AI-native workflow management system. Build and run DAG workflows whose nodes
-can call LLMs, HTTP services, and transforms — managed from a modern Next.js
-console.
+AI-native, self-hosted workflow engine for DAGs that mix LLM calls, HTTP
+requests, transforms, and conditional gates. A Mojo/Nova API, a Next.js console,
+and PostgreSQL persistence keep the whole loop — define, run, inspect — in one
+place.
 
-- **Backend**: [Nova](https://github.com/mojothon/nova) 5.0.2 (Mojo 1.2) on port **8092**
-- **Frontend**: Next.js 15 + React 19 + Tailwind CSS on port **3000**
-- **Database**: PostgreSQL (`workflows` / `workflow_runs` / `run_steps` / `llm_providers`)
+| Layer | Stack | Responsibility |
+| --- | --- | --- |
+| Engine & API | Mojo 1.2 + [Nova](https://github.com/mojothon/nova) 5.0.2 · `:8092` | DAG execution, REST/SSE, OpenAPI |
+| Console | Next.js 15 + React 19 + Tailwind CSS · `:3000` | Workflow editor, run history, providers, dashboard |
+| Storage | PostgreSQL 13+ | JSONB graphs, runs, step traces, provider registry |
+| LLM access | OpenAI-compatible endpoints | Default provider, per-node override, offline echo mode |
 
 > Version `0.2.0` targets **Nova `>=5.0.2,<6`** and **Mojo `1.2.x`**, the
 > same stack as `nova_chat` / `nova_starter` / `nova-demo`. See
@@ -64,6 +69,16 @@ for the per-step trace.
   distribution, top workflows.
 - **API docs**: OpenAPI 3.0 at `/openapi.json` and Swagger UI at `/docs`.
 
+## Use cases
+
+- Triage and route inbound support tickets, then draft a reply for high-priority
+  cases.
+- Build content and RAG preparation pipelines that fetch, transform, summarize,
+  and hand off documents to your indexer.
+- Probe external APIs and turn failures into an alerting or reporting step.
+- Automate internal back-office flows that need deterministic transforms around
+  one or more LLM calls.
+
 ## Architecture
 
 ```
@@ -82,15 +97,23 @@ for the per-step trace.
 
 | Dependency | Version | Purpose |
 | --- | --- | --- |
+| OS | Linux x86_64 | Current `pixi.toml` platform |
 | [Mojo](https://www.modular.com/mojo) | `>=1.2.0,<1.3` | Compiler / runtime |
 | [pixi](https://pixi.sh) | any recent | Environment and task runner |
 | Nova | `>=5.0.2,<6` | Web framework, LLM client, SSE |
 | flare | `>=0.4.2,<0.5` | HTTP runtime used by Nova 5.0.2 |
 | json / max | `>=0.2.1` / `>=26.5.0` | Nova 5.0.2 host/run dependencies |
 | Python | `>=3.14.11,<3.15` | Linked via `libpython3.14` |
-| PostgreSQL | 13+ | Workflow, run, step, provider storage |
+| Node.js | `>=18.18` | Next.js 15 console build |
+| PostgreSQL | 13+ (tested on 17) | Workflow, run, step, provider storage |
+
+The current pixi manifest targets `linux-64`; the backend build links against
+`libpython3.14` from the pixi environment.
 
 ## Quick start
+
+Prerequisites: a running PostgreSQL instance and Node.js 18.18+ for the console.
+The backend listens on `8092`; the console defaults to `3000`.
 
 ### 1. Install dependencies
 
@@ -115,17 +138,26 @@ PGPORT=5433 PGUSER=postgres PGPASSWORD='...' bash scripts/setup_db.sh
 ```
 
 If your PostgreSQL already has a different role/password, skip the script and
-point the backend at your own database:
+export a connection URL before starting the backend:
 
 ```bash
 export NOVA_FLOW_DB_URL='postgresql://user:password@127.0.0.1:5433/nova_flow'
 ```
+
+If the bootstrap used a non-default port, export the matching URL in the same
+shell; the backend does not inherit `PGPORT` automatically.
 
 ### 3. Start the backend
 
 ```bash
 NOVA_FLOW_ECHO=1 pixi run server
 # → http://127.0.0.1:8092   (health: /health, docs: /docs)
+```
+
+Verify it is up:
+
+```bash
+curl -s http://127.0.0.1:8092/health
 ```
 
 Nova 5.x's server core calls the CPython C-API directly. `mojo run main.mojo`
@@ -145,13 +177,15 @@ and UI work without an API key.
 
 ```bash
 cd frontend
-npm install
+npm ci
 npm run dev
 # → http://localhost:3000
 ```
 
-The frontend reads `NEXT_PUBLIC_API_BASE` (default `http://localhost:8092`);
-copy `frontend/.env.example` to `frontend/.env.local` to override it.
+`npm ci` installs exactly the versions in `package-lock.json`; use `npm install`
+only when changing dependencies. The frontend reads `NEXT_PUBLIC_API_BASE`
+(default `http://localhost:8092`); copy `frontend/.env.example` to
+`frontend/.env.local` to override it.
 
 ## Workflow graph format
 
@@ -190,17 +224,19 @@ source step succeeded.
 | Method | Path | Description |
 | --- | --- | --- |
 | GET | `/health` | Liveness + database readiness |
-| GET/POST | `/api/workflows` | List / create workflows |
+| GET/POST | `/api/workflows` | List (`limit`, `offset`, `q`) / create workflows |
 | GET/PUT/DELETE | `/api/workflows/{id}` | Workflow CRUD |
 | POST | `/api/workflows/{id}/toggle` | Enable / disable |
 | POST | `/api/workflows/{id}/run` | Synchronous run (`{"input": {...}}`) |
 | POST | `/api/workflows/{id}/run/stream` | SSE streaming run |
-| GET | `/api/runs` | Run history (filters: `status`, `workflow_id`) |
+| GET | `/api/runs` | Run history (`status`, `workflow_id`, `limit`, `offset`) |
 | GET | `/api/runs/{id}` | Run detail incl. steps |
 | GET/POST | `/api/providers` | LLM provider list / create |
 | PUT/DELETE | `/api/providers/{id}` | Provider update / delete |
 | GET | `/api/stats` | Dashboard statistics |
 | GET | `/openapi.json`, `/docs` | OpenAPI spec + Swagger UI |
+
+> The API is unauthenticated and CORS is permissive; see [Security](#security).
 
 Example:
 
@@ -210,6 +246,8 @@ curl -s http://127.0.0.1:8092/api/workflows/1/run \
   -d '{"input":{"name":"Nova","flag":"yes"}}'
 ```
 
+Replace `1` with an id returned by `POST /api/workflows` or `GET /api/workflows`.
+
 ## Environment
 
 | Variable | Default | Description |
@@ -218,6 +256,22 @@ curl -s http://127.0.0.1:8092/api/workflows/1/run \
 | `NOVA_FLOW_ECHO` | unset | `1` makes `llm` nodes echo their prompt |
 | `OPENAI_API_KEY` | unset | Fallback key for the default provider |
 | `NEXT_PUBLIC_API_BASE` | `http://localhost:8092` | Frontend → backend base URL |
+
+## Security
+
+Nova Flow is intended as a self-hosted internal tool, not a hardened multi-tenant
+service:
+
+- The HTTP API has no built-in authentication or authorization. Do not expose
+  `8092` or the console directly to the public internet; put them behind an
+  authenticated reverse proxy and restrict network access.
+- CORS is permissive so the local Next.js console can call the backend. Tighten
+  it in `src/nova_flow/app.mojo` before deploying to a shared environment.
+- `http` nodes can call arbitrary absolute URLs, including internal services.
+  Restrict outbound network access in untrusted environments.
+- Provider API keys can come from the provider record or its `env_var`; never
+  commit keys. The default `nova_flow_dev` password is for local development
+  only; use a different role/password via `NOVA_FLOW_DB_URL` outside your machine.
 
 ## Tests and smoke
 
@@ -245,7 +299,10 @@ Change them together. The recipe's `package_contents` test gates
 `lib/mojo/nova_flow.mojoc`, so an empty or failed precompile cannot be
 published.
 
-Install a published build with the real channel URL (not the web page URL):
+The `mojo-force` channel does not currently contain `nova_flow`; the recipe is
+ready, but publishing requires `PREFIX_API_KEY` (`pixi run publish`). Until a
+release is uploaded, run from source using the quick start above. Once
+published, install with the channel URL (not the web page URL):
 
 ```bash
 pixi add nova_flow -c https://prefix.dev/mojo-force
@@ -297,6 +354,19 @@ Nova Flow shows a full-stack Mojo application using Nova's middleware chain,
 CORS, SSE, OpenAPI generation, and HTTP server core — while the workflow model,
 provider registry, and product UI stay in application code. If this helps you
 evaluate Mojo web services, please star [Nova](https://github.com/mojothon/nova).
+
+## Troubleshooting
+
+- `password authentication failed for user "nova_flow"`: rerun the bootstrap
+  with an admin account, e.g.
+  `PGPORT=5433 PGUSER=postgres bash scripts/setup_db.sh`, or export a matching
+  `NOVA_FLOW_DB_URL`.
+- `port 8092 is already serving`: stop the old backend before running
+  `pixi run smoke`; the smoke script refuses to share the port.
+- `libpython3.14` / `PyGILState_*` errors: run `pixi install` and use
+  `pixi run server` or `pixi run bin`, not `mojo run main.mojo`.
+- Console shows "Failed to fetch": confirm the backend is on `8092` and set
+  `NEXT_PUBLIC_API_BASE` to an origin the browser can reach.
 
 ## Contributing
 
