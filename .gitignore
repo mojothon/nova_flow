@@ -25,6 +25,10 @@ npm-debug.log*
 pnpm-debug.log*
 yarn-error.log*
 
+# pnpm artifacts (npm is canonical)
+frontend/pnpm-lock.yaml
+frontend/pnpm-workspace.yaml
+
 # env / secrets
 .env
 .env.*
