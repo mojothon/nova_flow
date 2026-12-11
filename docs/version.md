@@ -28,4 +28,5 @@ ${PREFIX}/lib/mojo` resolves every `.mojoc` dependency.
 | `0.2.0` | `>=5.0.2,<6` | `>=1.2.0,<1.3` | current |
 | `0.1.0` | `>=0.5.3,<0.6` | `>=1.0.0` | superseded |
 
-For the full change history, see the [CHANGELOG](../CHANGELOG.md).
+For the full change history, see the
+[CHANGELOG](https://github.com/mojothon/nova_flow/blob/main/CHANGELOG.md).

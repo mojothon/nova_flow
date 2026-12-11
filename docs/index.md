@@ -80,5 +80,6 @@ The smoke script creates a workflow, runs it synchronously and over SSE,
 checks stats/OpenAPI/Swagger, then deletes it. It needs PostgreSQL but no LLM.
 
 Full installation, environment variables, API examples, and packaging notes
-live in the project [README](../README.md); changes are tracked in
-[CHANGELOG](../CHANGELOG.md).
+live in the project [README](https://github.com/mojothon/nova_flow); changes are
+tracked in the
+[CHANGELOG](https://github.com/mojothon/nova_flow/blob/main/CHANGELOG.md).
