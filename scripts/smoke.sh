@@ -8,6 +8,9 @@ BIN=./nova_flow_bin
 BASE=http://127.0.0.1:8092
 ENV=.pixi/envs/default
 
+# Use the project's Python (psycopg2 + json) even when run outside pixi.
+export PATH="$(pwd)/$ENV/bin:$PATH"
+
 if [ ! -x "$BIN" ]; then
   echo "$BIN not found — run 'pixi run bin' first" >&2
   exit 1

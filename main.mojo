@@ -1,8 +1,10 @@
 """Nova Flow — AI-native workflow backend management system entry point.
 
-Run with::
+Nova 5.x's HTTP core calls the CPython C-API directly, so the server must be
+built as a binary linked against libpython (``mojo run`` cannot resolve
+``PyGILState_*``)::
 
-    pixi run mojo run -I src -I ../nova/src main.mojo
+    pixi run server
 
 Then open http://127.0.0.1:8092/health (backend).  The Next.js frontend
 in ``frontend/`` talks to this server on port 8092.
