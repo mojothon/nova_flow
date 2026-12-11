@@ -27,8 +27,8 @@ export function formatAvgLatency(value: string | null | undefined): string {
   if (value == null) return "—";
   const n = Number(value);
   if (Number.isNaN(n)) return value;
-  if (n < 1000) return `${n.toFixed(1)} ms`;
-  return `${(n / 1000).toFixed(2)} s`;
+  if (n < 1000) return `${n.toFixed(0)}ms`;
+  return `${(n / 1000).toFixed(1)}s`;
 }
 
 /** Pretty-print a JSON value, falling back to a string. */

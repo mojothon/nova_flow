@@ -27,7 +27,7 @@ export default function StatCard({
       </div>
       <div className="min-w-0">
         <div className="text-xs text-muted">{label}</div>
-        <div className="text-2xl font-semibold text-ink mt-0.5 tabular-nums">
+        <div className="text-xl font-semibold text-ink mt-0.5 tabular-nums whitespace-nowrap">
           {value}
         </div>
         {hint && <div className="text-xs text-muted mt-1">{hint}</div>}
