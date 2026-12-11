@@ -344,8 +344,8 @@ The repository intentionally excludes local state and generated files:
 
 - `.pixi/`, `output/`, `*.mojoc`, `nova_flow_bin`
 - `frontend/node_modules/`, `frontend/.next/`, `frontend/tsconfig.tsbuildinfo`
-- `frontend/.env.local`, `.env*`
-- PostgreSQL data / `*.db*`, logs, `.codebuddy/`
+- `frontend/.env.local`, real `.env*` files, logs, `.codebuddy/`
+- PostgreSQL data / `*.db*`
 - real API keys or provider secrets
 
 ## Why Nova
