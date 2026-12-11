@@ -82,13 +82,20 @@ pixi install
 bash scripts/setup_db.sh
 ```
 
-The script is idempotent and uses the local PostgreSQL peer-auth socket. It
-creates the `nova_flow` role (password `nova_flow_dev`) and database. If your
-PostgreSQL uses different credentials, skip the script and point the backend at
-your own database:
+The script is idempotent and uses the local PostgreSQL peer-auth socket on
+`5432`. It creates the `nova_flow` role (password `nova_flow_dev`) and
+database. For a cluster on another port or an admin account other than your OS
+user, pass the libpq variables:
 
 ```bash
-export NOVA_FLOW_DB_URL='postgresql://user:password@127.0.0.1:5432/nova_flow'
+PGPORT=5433 PGUSER=postgres PGPASSWORD='...' bash scripts/setup_db.sh
+```
+
+If your PostgreSQL already has a different role/password, skip the script and
+point the backend at your own database:
+
+```bash
+export NOVA_FLOW_DB_URL='postgresql://user:password@127.0.0.1:5433/nova_flow'
 ```
 
 ### 3. Start the backend
